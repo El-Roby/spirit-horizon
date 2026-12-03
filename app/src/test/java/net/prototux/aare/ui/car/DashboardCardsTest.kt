@@ -4,6 +4,8 @@ import net.prototux.aare.ui.car.DashCard.CALENDAR
 import net.prototux.aare.ui.car.DashCard.MAP
 import net.prototux.aare.ui.car.DashCard.MEDIA
 import net.prototux.aare.ui.car.DashCard.NOTIFICATION
+import net.prototux.aare.ui.car.DashCard.SPIRIT
+import net.prototux.aare.ui.car.DashCard.SPIRIT_NEXT
 import net.prototux.aare.ui.car.DashCard.WEATHER
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -16,9 +18,14 @@ class DashboardCardsTest {
 
     @Test
     fun slotsFollowTheOrderAndSkipCardsWithNothingToShow() {
-        // No calendar event: the latest notification takes its slot, as before.
-        assertEquals(listOf(MAP, MEDIA, NOTIFICATION), dashboardSlots(DashCard.DEFAULT, 3) { it != CALENDAR })
-        assertEquals(listOf(MAP, MEDIA, CALENDAR), dashboardSlots(DashCard.DEFAULT, 3) { true })
+        val order = listOf(MAP, MEDIA, CALENDAR, NOTIFICATION)
+        assertEquals(listOf(MAP, MEDIA, NOTIFICATION), dashboardSlots(order, 3) { it != CALENDAR })
+        assertEquals(listOf(MAP, MEDIA, CALENDAR), dashboardSlots(order, 3) { true })
+    }
+
+    @Test
+    fun spiritCardsFollowTheMapByDefault() {
+        assertEquals(listOf(MAP, SPIRIT, SPIRIT_NEXT), dashboardSlots(DashCard.DEFAULT, 3) { true })
     }
 
     @Test
