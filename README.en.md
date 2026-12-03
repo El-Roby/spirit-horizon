@@ -8,10 +8,13 @@ It was tested on a Mustang Mach‑E with SYNC and a Samsung Galaxy S23 Ultra. Co
 
 ## Screenshots
 
-| Charging on SYNC | Immersive guidance | Spirit map |
-| --- | --- | --- |
-| ![Nearby charging stations on SYNC](docs/screenshots/recharge-sync.png) | ![Junction sign and recommended lanes](docs/screenshots/guidage-immersion.jpg) | ![Map with a charging stop in Bonneville](docs/screenshots/carte-spirit.png) |
-| Photo from a test in the Mach‑E | Development preview by Thor | V0.27 development preview |
+| Dashboard | Long-distance route |
+| --- | --- |
+| ![Dashboard on SYNC](docs/screenshots/dashboard-sync.jpg) | ![European route and charging stops](docs/screenshots/trajet-europe.jpg) |
+
+| 3D guidance | Nearby charging |
+| --- | --- |
+| ![3D guidance on SYNC](docs/screenshots/guidage-sync.jpg) | ![Nearby chargers on SYNC](docs/screenshots/bornes-sync.jpg) |
 
 ## Build
 

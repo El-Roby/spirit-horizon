@@ -8,10 +8,13 @@ Les essais ont été réalisés sur une Mustang Mach‑E avec SYNC et un Samsung
 
 ## Aperçus
 
-| Recharge sur le SYNC | Guidage Immersion | Carte Spirit |
-| --- | --- | --- |
-| ![Liste des bornes à proximité sur le SYNC](docs/screenshots/recharge-sync.png) | ![Panneau d’échangeur et voies conseillées](docs/screenshots/guidage-immersion.jpg) | ![Carte avec une étape de recharge à Bonneville](docs/screenshots/carte-spirit.png) |
-| Photo d’un essai dans la Mach‑E | Aperçu de développement de Thor | Aperçu de développement V0.27 |
+| Tableau de bord | Trajet longue distance |
+| --- | --- |
+| ![Tableau de bord sur le SYNC](docs/screenshots/dashboard-sync.jpg) | ![Trajet européen et étapes de recharge](docs/screenshots/trajet-europe.jpg) |
+
+| Guidage 3D | Recharge à proximité |
+| --- | --- |
+| ![Guidage 3D sur le SYNC](docs/screenshots/guidage-sync.jpg) | ![Bornes proches sur le SYNC](docs/screenshots/bornes-sync.jpg) |
 
 ## Compiler
 
