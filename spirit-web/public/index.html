@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c32">
+  <title>Spirit Horizon — Planificateur V0.28</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="./horizon.css">
+  <script defer src="./vendor/maplibre-gl.js"></script>
+  <script type="module" src="./horizon.mjs"></script>
+</head>
+<body>
+  <main aria-label="Exploration du massif du Mont-Blanc">
+    <div id="map" aria-label="Carte interactive du Mont-Blanc"></div>
+    <div class="shade" aria-hidden="true"></div>
+    <header>
+      <div class="brand"><span aria-hidden="true">◈</span> SPIRIT HORIZON</div>
+      <div class="header-actions">
+      <button id="dash-open" type="button" aria-pressed="false" disabled>Dash</button>
+      <button id="plan-open" type="button" disabled>Planifier <small>V0.28</small></button>
+      </div>
+    </header>
+
+    <div class="portrait-dock">
+      <div class="scene">
+        <p class="section-label">ALPES · FRANCE</p>
+        <h1>Mont-Blanc</h1>
+        <div class="actions">
+          <button id="explore" type="button" disabled><span id="play-icon" aria-hidden="true">▶</span> <span id="play-label">Explorer le relief</span></button>
+          <button id="reset" type="button" disabled>Vue initiale</button>
+          <button id="trip" type="button" disabled>Trajet démo</button>
+        </div>
+      </div>
+
+      <aside aria-label="Informations du véhicule Spirit">
+        <button type="button" id="spirit" aria-expanded="false" aria-controls="vehicle-details">
+          <span class="vehicle-name">Spirit <small>Données simulées</small></span>
+          <span class="quick"><strong id="stat-primary">87<span> %</span></strong><small id="label-primary">Batterie</small></span>
+          <span class="quick"><strong id="stat-secondary">315<span> km</span></strong><small id="label-secondary">Autonomie</small></span>
+          <span class="caret" aria-hidden="true">⌄</span>
+        </button>
+        <p id="trip-route" hidden>Les Houches → Argentière</p>
+        <p id="reserve-warning" hidden>Arrivée sous la réserve simulée de 10 %</p>
+        <div id="charging-stop" hidden>
+          <p>Borne fictive · +8 kWh</p>
+          <button type="button" id="skip-charge">Continuer sans recharge</button>
+        </div>
+        <p id="trip-state" class="sr-only" role="status"></p>
+        <section id="vehicle-details" hidden aria-label="Détails simulés">
+          <div id="scenario-row" role="group" aria-label="Départ simulé">
+            <button type="button" data-departure="87" aria-pressed="true">87 % standard</button>
+            <button type="button" data-departure="12" aria-pressed="false">12 % batterie basse</button>
+          </div>
+          <img src="./spirit.png" width="650" height="427" alt="Mustang Mach-E rouge">
+          <div class="battery" aria-hidden="true"><div></div></div>
+          <dl>
+            <div><dt>Consommation</dt><dd>17,4 kWh/100 km</dd></div>
+            <div><dt>Véhicule</dt><dd>Mustang Mach-E</dd></div>
+            <div id="trip-battery-row" hidden><dt>Batterie simulée</dt><dd id="trip-battery"></dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+    <section id="dash" hidden aria-label="Dashboard Spirit">
+      <div class="dash-card dash-spirit">
+        <details>
+          <summary>
+            <span><strong>Spirit</strong><small id="dash-battery-source">Batterie</small></span>
+            <strong id="dash-soc">— %</strong>
+          </summary>
+          <div class="dash-battery-meter" aria-hidden="true"><span id="dash-battery-level"></span></div>
+          <p id="dash-range" hidden></p>
+          <p id="dash-consumption">Mustang Mach‑E RWD · 70 kWh</p>
+        </details>
+      </div>
+      <div class="dash-card dash-trip">
+        <div class="dash-route">
+          <small id="dash-label">Itinéraire</small>
+          <strong id="dash-target">Choisis une destination</strong>
+        </div>
+        <div class="dash-metrics" id="dash-metrics" hidden>
+          <span><strong id="dash-distance">—</strong><small>Distance</small></span>
+          <span><strong id="dash-arrival">—</strong><small id="dash-arrival-label">À l’arrivée · estimé</small></span>
+        </div>
+        <div id="dash-destination" hidden>
+          <span><small>Destination</small><strong id="dash-destination-name"></strong></span>
+          <span><small>Arrivée · estimé</small><strong id="dash-destination-soc"></strong></span>
+        </div>
+        <p id="dash-alert" role="status" hidden></p>
+        <div class="dash-actions">
+          <button id="dash-ahead" type="button" hidden>Autres bornes</button>
+          <a id="dash-guide" hidden>Guider</a>
+          <button id="dash-details" type="button" hidden>Itinéraire</button>
+        </div>
+      </div>
+    </section>
+    <section id="plan-result" hidden aria-label="Résultat de l’itinéraire">
+      <div class="plan-heading">
+        <h1>Ton trajet</h1>
+        <button id="plan-exit" type="button">Fermer</button>
+      </div>
+      <p id="plan-places"></p>
+      <div id="plan-profile"><span>Mach‑E RWD · 70 kWh</span><span id="plan-departure"></span></div>
+      <div id="plan-choices" role="group" aria-label="Comparer les itinéraires">
+        <button id="plan-direct" type="button" aria-pressed="true"><strong>Direct</strong><span></span></button>
+        <button id="plan-charge" type="button" aria-pressed="false" hidden><strong>Avec recharge</strong><span></span></button>
+      </div>
+      <p id="plan-selected"></p>
+      <section id="plan-live" hidden aria-label="Suivi batterie et GPS">
+        <p id="plan-live-status"></p>
+        <p id="plan-live-next" hidden></p>
+        <p id="plan-live-consumption" hidden></p>
+        <button id="plan-live-ahead" type="button" hidden>Bornes depuis ma position</button>
+        <a id="plan-live-navigation" hidden>Guider vers la prochaine borne</a>
+        <p id="plan-live-alert" role="status"></p>
+        <button id="plan-live-options" type="button" hidden>Voir les bornes plus tôt</button>
+      </section>
+      <div id="plan-timing" hidden>
+        <div><small>Recharge estimée</small><strong id="plan-time-charge"></strong></div>
+        <div><small>Total estimé</small><strong id="plan-time-total"></strong></div>
+      </div>
+      <p id="plan-detour" hidden></p>
+      <ol id="plan-stops" hidden></ol>
+      <p id="plan-status" role="status"></p>
+      <button id="plan-alternatives" type="button" aria-expanded="false" aria-controls="plan-alt-panel">Bornes devant moi</button>
+      <section id="plan-alt-panel" hidden aria-label="Bornes rapides alternatives">
+        <p id="plan-alt-context">Distances depuis le départ du plan. Actualise le départ et la batterie si tu es déjà en route.</p>
+        <p id="plan-alt-status" role="status"></p>
+        <div id="plan-alt-list" aria-label="Bornes par distance"></div>
+        <div id="plan-alt-detail" hidden>
+          <p id="plan-alt-name"></p>
+          <p id="plan-alt-info"></p>
+          <button id="plan-alt-apply" type="button">M’arrêter ici</button>
+        </div>
+      </section>
+      <details id="plan-assumptions">
+        <summary>Hypothèses et sources</summary>
+        <p id="plan-model"></p>
+        <p>Spirit vise environ 15 % à la borne et 80 % au départ des arrêts intermédiaires. Le temps de roulage exclut le trafic en direct. La plage de recharge utilise la puissance nominale et des puissances moyennes supposées. En CCS, le modèle ralentit au-delà de 80 %. La file d’attente et le branchement ne sont pas inclus. Disponibilité, accès et tarifs à vérifier auprès de l’opérateur.</p>
+        <p><a href="https://www.data.gouv.fr/dataservices/api-geoplateforme-calcul-ditineraire" target="_blank" rel="noopener">Itinéraire IGN</a> · <a href="https://odre.opendatasoft.com/explore/dataset/bornes-irve/" target="_blank" rel="noopener">Bornes ODRÉ / IRVE</a> · <a href="https://nap.dgt.es/es/dataset/puntos-de-recarga-electrica-para-vehiculos" target="_blank" rel="noopener">Bornes DGT / MITERD</a> · <a href="https://opendata.swiss/dataset/ladestationen-fuer-elektroautos" target="_blank" rel="noopener">Bornes OFEN Suisse</a> · <a href="https://github.com/ondata/rete_ricarica_veicoli_elettrici/tree/main/data" target="_blank" rel="noopener">Italie · PUN / onData, copie de septembre 2024</a> · <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM / FOSSGIS</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corriger la carte</a></p>
+      </details>
+    </section>
+
+    <dialog id="plan-dialog" aria-labelledby="plan-title">
+      <form id="plan-form">
+        <div class="plan-heading">
+          <h2 id="plan-title">Planifier un trajet</h2>
+          <button type="button" id="plan-cancel">Fermer</button>
+        </div>
+        <p>Mach‑E RWD Standard Range 2022 · 70 kWh utiles. France, Espagne, Suisse et Italie.</p>
+        <div class="plan-fields">
+          <label>Pays de départ<select name="fromCountry"><option value="FR">France</option><option value="ES">Espagne</option><option value="CH">Suisse</option><option value="IT">Italie</option></select></label>
+          <label>Pays d’arrivée<select name="toCountry"><option value="FR">France</option><option value="ES">Espagne</option><option value="CH">Suisse</option><option value="IT">Italie</option></select></label>
+        </div>
+        <div class="plan-origin">
+          <label>Départ<input name="from" required minlength="3" maxlength="140" value="1 Place de la Mairie 74310 Les Houches"></label>
+          <button id="plan-use-position" type="button">Ma position</button>
+        </div>
+        <p id="plan-position-status" role="status" hidden></p>
+        <label>Destination<input name="to" required minlength="3" maxlength="140" value="Argentière Chamonix-Mont-Blanc"></label>
+        <div class="plan-fields">
+          <label>Batterie (%)<input name="battery" type="number" inputmode="decimal" min="0" max="100" step="0.5" required value="100"></label>
+          <label>Conso. (kWh/100 km)<input name="consumption" type="number" inputmode="decimal" min="8" max="45" step="0.1" required value="20"></label>
+        </div>
+        <label>Réserve souhaitée à l’arrivée (%)
+          <input name="reserve" type="number" inputmode="numeric" min="5" max="30" step="1" required value="30">
+        </label>
+        <label>Réseaux préférés (séparés par des virgules)
+          <input name="networks" maxlength="180" value="IONITY, Tesla, Shell" autocomplete="off">
+        </label>
+        <p id="plan-battery-source" hidden></p>
+        <fieldset id="plan-confirm" hidden>
+          <legend>Confirmer les lieux</legend>
+          <label>Départ proposé<select id="plan-start-choice" required disabled></select></label>
+          <label>Destination proposée<select id="plan-end-choice" required disabled></select></label>
+        </fieldset>
+        <button type="submit" id="plan-submit">Rechercher les lieux</button>
+        <p id="plan-error" role="status"></p>
+      </form>
+    </dialog>
+
+    <div class="notice" id="notice">
+      <p id="status" role="status">Chargement de la carte 3D…</p>
+      <button type="button" id="retry" hidden>Réessayer</button>
+    </div>
+    <noscript>Activez JavaScript pour explorer la carte 3D.</noscript>
+  </main>
+</body>
+</html>

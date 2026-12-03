@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_weather_label">Weather</string>
+    <string name="horizon_weather_clear">Clear</string>
+    <string name="horizon_weather_cloudy">Cloudy</string>
+    <string name="horizon_weather_fog">Fog</string>
+    <string name="horizon_weather_rain">Rain</string>
+    <string name="horizon_weather_snow">Snow</string>
+    <string name="horizon_weather_storm">Thunderstorms</string>
+</resources>

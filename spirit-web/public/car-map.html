@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<style>
+  html, body, #map { width:100%; height:100%; margin:0; background:#0a1729 }
+  :root { color-scheme: dark; }
+  [hidden] { display:none !important; }
+  .card { position:absolute; color:#f3fbff; box-sizing:border-box; pointer-events:none;
+    font:600 15px/1.2 system-ui,sans-serif; box-shadow:0 6px 20px #00000073; }
+
+  /* Carte de virage (haut gauche) */
+  #guidance { left:12px; top:12px; width:min(340px,64%); border-radius:16px; overflow:hidden; background:#0d3a4af5; z-index:3; }
+  #turn-main { display:flex; align-items:center; gap:12px; padding:10px 14px; }
+  #turn-icon { width:44px; height:44px; flex:none; }
+  #turn-words { display:flex; flex-direction:column; gap:3px; min-width:0; }
+  #turn-dist { font:700 clamp(22px,6vw,30px)/1 system-ui,sans-serif; }
+  #turn-text { font-size:clamp(13px,3.6vw,16px); font-weight:700; overflow:hidden; text-overflow:ellipsis; }
+  #turn-panel { margin:0 12px 10px; padding:8px 12px; border-radius:9px; background:#1f4fa8; border:2px solid #fff;
+    display:flex; flex-direction:column; gap:2px; color:#fff; }
+  #turn-exit { align-self:flex-start; font-size:12px; font-weight:800; padding:1px 6px; border-radius:4px; background:#fff; color:#1f4fa8; }
+  #turn-dest { font-size:clamp(14px,4vw,18px); font-weight:800; }
+  #turn-dest-more { font-size:12px; font-weight:600; color:#dfe9ff; }
+  #turn-lanes { display:flex; justify-content:center; gap:6px; padding:8px 12px 10px; background:#08131f; }
+  #traffic-alert { padding:4px 10px 7px; color:#ffe2ab; font-size:13px; }
+  #turn-lanes svg { width:34px; height:36px; }
+  #guidance:not(.expanded) #turn-panel { display:none; }
+
+  body.compact #guidance:not(.expanded) { top:auto; bottom:12px; width:calc(100% - 24px); border-radius:11px; background:#102539f5; }
+  body.compact #guidance:not(.expanded) #turn-main { gap:8px; padding:6px 9px; }
+  body.compact #guidance:not(.expanded) #turn-icon { width:30px; height:30px; }
+  body.compact #guidance:not(.expanded) #turn-dist { font-size:17px; }
+  body.compact #guidance:not(.expanded) #turn-words { gap:2px; }
+  body.compact #guidance:not(.expanded):has(#turn-lanes:not([hidden])) { top:12px; bottom:auto; }
+  body.compact #guidance:not([hidden]) ~ #station { display:none; }
+
+  /* Spirit (sous la carte de virage, masquée pendant une manœuvre) */
+  #vehicle { left:12px; top:12px; padding:9px 10px; width:min(214px,40%); display:flex; flex-direction:column; gap:5px;
+    border-radius:16px; background:linear-gradient(150deg,#233955f0,#0a1729f2); border:1px solid #75d5ee73;
+    transition:opacity .35s, transform .35s; }
+  #vehicle.tucked { opacity:0; transform:translateY(-12px); }
+  #vehicle-photo { display:block; width:100%; height:auto; margin:-4px 0 -2px; filter:drop-shadow(0 6px 8px #000000a6); }
+  #vehicle .row { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  #vehicle strong { font-size:clamp(15px,4vw,19px); }
+  #battery-value { font-size:clamp(20px,6vw,28px); color:#8ef1ff; font-weight:700; }
+  /* Barre d'autonomie façon combiné Mach-E : Spirit roule sur la barre, au niveau du %. */
+  #range { position:relative; padding-top:20px; }
+  #range-track { position:relative; height:8px; border-radius:4px; background:#1d3550; }
+  #battery-bar { height:8px; width:0; border-radius:4px; background:linear-gradient(90deg,#1aa6c8,#46e3c8); transition:width .4s, background .4s; }
+  #range.short #battery-bar { background:linear-gradient(90deg,#c97a12,#ffb547); }
+  #vehicle #range-car { position:absolute; margin:0; bottom:5px; left:0; width:46px; height:auto; transform:translateX(-50%);
+    transition:left .4s; filter:drop-shadow(0 2px 3px #000a); }
+  #range-track i { position:absolute; top:-3px; width:2px; height:14px; border-radius:1px; transform:translateX(-1px); }
+  #tick-reserve { background:#ffb547; }
+  #tick-arrival { background:#c3f9ad; box-shadow:0 0 6px #c3f9ad; }
+  #battery-source { font-size:clamp(10px,2.9vw,12px); color:#bed5e7; font-weight:500; }
+
+
+  body #vehicle {
+    width:min(270px,42%); display:grid; grid-template-columns: minmax(0,1fr) auto;
+    align-items:center; column-gap:8px; overflow:hidden;
+    background:linear-gradient(0deg,#081326 8%,#08132655 65%,#081326cc),url('horizon-card.jpg') center/cover;
+    border-color:#b5b8e5a6;
+  }
+  #vehicle .row { display:contents; }
+  #vehicle strong { grid-area:1 / 1; }
+  #battery-source { grid-area:1 / 2; text-align:right; font-size:10px; }
+  #vehicle-photo { grid-area:2 / 1; margin:0; }
+  #battery-value { grid-area:2 / 2; font-size:clamp(19px,4vw,31px); text-shadow:0 2px 5px #081326; }
+  #range { grid-area:3 / 1 / 4 / 3; display:flex; align-items:center; gap:7px; padding:2px 0; }
+  #range-track { flex:1; min-width:0; }
+  #range-pony { display:block; flex:none; width:32px; height:17px; color:#cef4ff; }
+  body.compact #range-pony { width:23px; height:12px; }
+  #range-car { display:none; }
+  #range-track { background:#263455; overflow:visible; }
+  #range-track::after {
+    position:absolute; inset:0; border-radius:inherit; pointer-events:none; content:'';
+    background:repeating-linear-gradient(118deg,transparent 0 calc(10% - 2px),#081326 10%);
+  }
+  #battery-bar { background:linear-gradient(90deg,#e39828,#ffe485); }
+  #range.short #battery-bar { background:linear-gradient(90deg,#b8651e,#ffd263); }
+  #range-track i { z-index:1; }
+
+
+  body.compact #vehicle {
+    width:min(190px,46%); padding:5px 7px; gap:2px 4px; border-radius:12px;
+  }
+  body.compact #vehicle strong { font-size:13px; }
+  body.compact #battery-source { display:none; }
+  body.compact #vehicle-photo { max-height:44px; object-fit:contain; }
+  body.compact #battery-value { font-size:clamp(13px,4vw,20px); }
+  body.compact #range-track, body.compact #battery-bar { height:5px; }
+  body.compact #range-track i { top:-1px; height:7px; }
+
+  /* Vitesse (coin haut droit) */
+  #speed-box { right:12px; top:12px; width:66px; border-radius:12px; overflow:hidden; background:#fff; text-align:center; }
+  #speed-sign { height:64px; display:flex; align-items:center; justify-content:center; }
+  #speed-sign span { width:54px; height:54px; border-radius:50%; border:6px solid #d7262e; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:center; font:800 21px/1 system-ui,sans-serif; color:#111; }
+  #speed-now-box { padding:5px 0 7px; background:#0a1729; display:flex; flex-direction:column; }
+  #speed-now { font:700 22px/1 system-ui,sans-serif; color:#f3fbff; }
+  #speed-now-box small { font-size:11px; color:#a9c6d8; font-weight:500; }
+  #speed-box[data-state="warn"] #speed-now-box { background:#8a5a00; }
+  #speed-box[data-state="danger"] #speed-now-box { background:#b3121f; }
+  #speed-box[data-state="danger"] { box-shadow:0 0 0 4px #ff4d4d, 0 0 20px #ff4d4d; }
+
+  /* Halo Spirit (bas gauche, au-dessus de l'étape) */
+  #halo-badge { left:12px; display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:14px;
+    background:#2a1d08eb; border:1px solid #ffb547; color:#ffe2b0; font-weight:700; }
+  #halo-badge i { width:12px; height:12px; border-radius:50%; background:#ffb547; box-shadow:0 0 10px #ffb547; }
+
+  /* Prochaine étape (bas) */
+  #station { left:12px; right:12px; padding:11px 14px; border-radius:18px; background:#0a1729f2; border:1px solid #75d5ee66;
+    display:flex; align-items:center; gap:12px; }
+  #station-ionity { width:clamp(24px,7vw,52px); height:42px; object-fit:contain; }
+  #station-ccs { font-size:12px; font-weight:700; color:#b3f1ff; }
+  .compact #station-ionity, .compact #station-ccs { display:none; }
+  #station-words { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  #station-label { font-size:12px; color:#a9c6d8; font-weight:500; }
+  #station-tolls { color:#bfe3ed; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #station-name { font-size:clamp(15px,4.4vw,20px); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #station-figures { display:flex; gap:14px; text-align:center; }
+  #station-figures > span { display:flex; flex-direction:column; }
+  #station-figures b { font:700 clamp(16px,4.6vw,21px)/1.1 system-ui,sans-serif; }
+  #station-figures small { font-size:11px; color:#a9c6d8; font-weight:500; }
+  #st-soc { color:#c3f9ad; }
+
+  #credits { position:absolute; right:6px; bottom:4px; font:500 9px/1 system-ui,sans-serif; color:#bed5e7; background:#0a1729b3; padding:2px 5px; border-radius:4px; pointer-events:none; }
+  #state { position:absolute; top:45%; left:0; right:0; text-align:center; color:#bed5e7; font:16px system-ui,sans-serif }
+  @media (max-width: 260px), (max-height: 340px) { #station, #halo-badge { display:none; } }
+</style>
+<div id="map" aria-label="Carte Spirit"></div>
+<aside id="guidance" class="card" hidden>
+  <div id="turn-main">
+    <svg id="turn-icon" viewBox="0 0 64 64" aria-hidden="true"></svg>
+    <div id="turn-words"><span id="turn-dist"></span><span id="turn-text"></span></div>
+  </div>
+  <div id="turn-panel"><span id="turn-exit" hidden></span><span id="turn-dest"></span><span id="turn-dest-more"></span></div>
+  <div id="turn-lanes" hidden></div>
+  <div id="traffic-alert" hidden></div>
+</aside>
+<section id="vehicle" class="card" aria-label="Batterie Spirit">
+  <img id="vehicle-photo" src="spirit-detoure.png" width="454" height="222" alt="Mustang Mach-E rouge Spirit">
+  <div class="row"><strong>Spirit</strong><span id="battery-value">— %</span></div>
+  <div id="range">
+    <div id="range-track"><div id="battery-bar"></div><i id="tick-reserve" style="left:15%"></i><i id="tick-arrival" hidden></i></div>
+    <svg id="range-pony" viewBox="63 55 129 55" aria-hidden="true" fill="none" stroke="currentColor"
+         stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M68 80 C72 75 78 66 84 62 L87 64 94 61 98 63 112 62 109 67
+               C118 70 128 65 137 67 C143 67 149 71 154 73
+               C157 73 154 67 160 66 C168 65 177 71 186 66
+               C184 72 179 76 173 75 L164 74 C160 74 165 79 158 79 L153 78
+               C149 84 143 88 137 91 L131 95 123 95 119 99 125 104
+               L118 104 113 102 106 104 111 99 107 95 96 95
+               C97 91 101 88 97 83 C92 76 88 76 84 77 L74 81 C71 83 68 83 68 80Z"/>
+      <path d="m112 88 15-3-8 7-5 2z"/>
+    </svg>
+    <img id="range-car" src="mache-profil.png" width="240" height="81" alt="">
+  </div>
+  <span id="battery-source">Batterie en attente</span>
+</section>
+<section id="speed-box" class="card" aria-label="Vitesse" hidden>
+  <div id="speed-sign" hidden><span id="speed-limit"></span></div>
+  <div id="speed-now-box"><span id="speed-now">—</span><small>km/h</small></div>
+</section>
+<div id="halo-badge" class="card" hidden><i></i><span>Halo Spirit · encore <span id="halo-left"></span></span></div>
+<section id="station" class="card" aria-label="Prochaine étape" hidden>
+  <img id="station-ionity" src="ionity.png" alt="" hidden>
+  <span id="station-ccs" hidden>CCS</span>
+  <div id="station-words"><span id="station-label">Prochaine recharge</span><strong id="station-name"></strong><small id="station-tolls" hidden></small></div>
+  <div id="station-figures">
+    <span><b id="st-km">—</b><small>km</small></span>
+    <span><b id="st-soc">—</b><small>à l'arrivée</small></span>
+    <span id="st-eta-box" hidden><b id="st-eta"></b><small>heure</small></span>
+  </div>
+</section>
+<div id="credits">© OpenStreetMap · OpenFreeMap · Terrain Tiles</div>
+<div id="state" role="status">Chargement de la carte…</div>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="car-map.js"></script>
+<script src="road-info.js"></script>
+<script src="maneuver.js"></script>
+</html>

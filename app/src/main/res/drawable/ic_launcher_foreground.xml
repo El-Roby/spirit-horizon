@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AARE Spirit : icône du lanceur, le pony illuminé (zone sûre de 66 dp au centre). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.52" android:scaleY="0.52" android:translateX="-11.6" android:translateY="11.6">
+        <path android:strokeColor="#5DE0D2" android:strokeAlpha="0.18" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M68 80 C72 75 78 66 84 62 L87 64 94 61 98 63 112 62 109 67 C118 70 128 65 137 67 C143 67 149 71 154 73 C157 73 154 67 160 66 C168 65 177 71 186 66 C184 72 179 76 173 75 L164 74 C160 74 165 79 158 79 L153 78 C149 84 143 88 137 91 L131 95 123 95 119 99 125 104 L118 104 113 102 106 104 111 99 107 95 96 95 C97 91 101 88 97 83 C92 76 88 76 84 77 L74 81 C71 83 68 83 68 80Z"/>
+        <path android:strokeColor="#5DE0D2" android:strokeAlpha="0.35" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M68 80 C72 75 78 66 84 62 L87 64 94 61 98 63 112 62 109 67 C118 70 128 65 137 67 C143 67 149 71 154 73 C157 73 154 67 160 66 C168 65 177 71 186 66 C184 72 179 76 173 75 L164 74 C160 74 165 79 158 79 L153 78 C149 84 143 88 137 91 L131 95 123 95 119 99 125 104 L118 104 113 102 106 104 111 99 107 95 96 95 C97 91 101 88 97 83 C92 76 88 76 84 77 L74 81 C71 83 68 83 68 80Z"/>
+        <path android:strokeColor="#E8FFFC" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M68 80 C72 75 78 66 84 62 L87 64 94 61 98 63 112 62 109 67 C118 70 128 65 137 67 C143 67 149 71 154 73 C157 73 154 67 160 66 C168 65 177 71 186 66 C184 72 179 76 173 75 L164 74 C160 74 165 79 158 79 L153 78 C149 84 143 88 137 91 L131 95 123 95 119 99 125 104 L118 104 113 102 106 104 111 99 107 95 96 95 C97 91 101 88 97 83 C92 76 88 76 84 77 L74 81 C71 83 68 83 68 80Z"/>
+        <path android:strokeColor="#E8FFFC" android:strokeWidth="2.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M112,88 l15,-3 l-8,7 l-5,2 z"/>
+    </group>
+</vector>

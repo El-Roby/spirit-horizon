@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AARE Spirit (Recharge v2) : borne rapide générique, sans marque. Corps gris argent, bandeau lumineux turquoise, câble et prise. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="60dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="240">
+    <!-- socle -->
+    <path android:fillColor="#3A4654" android:pathData="M22,226h76a4,4 0,0 1,4 4v6H18v-6a4,4 0,0 1,4,-4z"/>
+    <!-- corps -->
+    <path android:fillColor="#C9D1DA" android:pathData="M30,40h60a8,8 0,0 1,8 8v178H22V48a8,8 0,0 1,8,-8z"/>
+    <path android:fillColor="#E6EBF0" android:pathData="M30,40h30v186H22V48a8,8 0,0 1,8,-8z"/>
+    <!-- tête et bandeau lumineux -->
+    <path android:fillColor="#1D2630" android:pathData="M16,14h88a6,6 0,0 1,6 6v14a6,6 0,0 1,-6 6H16a6,6 0,0 1,-6,-6V20a6,6 0,0 1,6,-6z"/>
+    <path android:fillColor="#5DE0D2" android:pathData="M18,30h84a3,3 0,0 1,0 6H18a3,3 0,0 1,0,-6z"/>
+    <!-- écran -->
+    <path android:fillColor="#14202C" android:pathData="M36,60h48a4,4 0,0 1,4 4v30a4,4 0,0 1,-4 4H36a4,4 0,0 1,-4,-4V64a4,4 0,0 1,4,-4z"/>
+    <path android:fillColor="#5DE0D2" android:pathData="M63,66l-12,16h8l-4,12 14,-18h-8z"/>
+    <!-- logement de prise -->
+    <path android:fillColor="#2A3540" android:pathData="M42,120h36a5,5 0,0 1,5 5v34a5,5 0,0 1,-5 5H42a5,5 0,0 1,-5,-5v-34a5,5 0,0 1,5,-5z"/>
+    <!-- câble -->
+    <path android:strokeColor="#1A1F26" android:strokeWidth="7" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M60,150c0,30 -30,30 -30,60c0,10 4,16 10,16"/>
+    <!-- prise -->
+    <path android:fillColor="#1A1F26" android:pathData="M50,134h20a4,4 0,0 1,4 4v14H46v-14a4,4 0,0 1,4,-4z"/>
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="horizon_weather_label">Météo</string>
+    <string name="horizon_weather_clear">Dégagé</string>
+    <string name="horizon_weather_cloudy">Nuageux</string>
+    <string name="horizon_weather_fog">Brouillard</string>
+    <string name="horizon_weather_rain">Pluie</string>
+    <string name="horizon_weather_snow">Neige</string>
+    <string name="horizon_weather_storm">Orages</string>
+</resources>
