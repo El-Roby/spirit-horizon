@@ -1,8 +1,17 @@
 # Spirit Horizon
 
+[English](README.en.md)
+
 Tableau de bord expérimental pour le SYNC de la Mustang Mach‑E, dérivé d’[AARE](https://github.com/prototux/AARE). Il réunit la navigation, la recharge, l’état de la batterie, la météo et la musique. Le projet est indépendant de Ford, Google, Apple et de l’équipe AARE.
 
 Les essais ont été réalisés sur une Mustang Mach‑E avec SYNC et un Samsung Galaxy S23 Ultra. La compatibilité et le routage audio peuvent varier selon le téléphone et le système embarqué. Cette variante est destinée à Android.
+
+## Aperçus
+
+| Recharge sur le SYNC | Guidage Immersion | Carte Spirit |
+| --- | --- | --- |
+| ![Liste des bornes à proximité sur le SYNC](docs/screenshots/recharge-sync.png) | ![Panneau d’échangeur et voies conseillées](docs/screenshots/guidage-immersion.jpg) | ![Carte avec une étape de recharge à Bonneville](docs/screenshots/carte-spirit.png) |
+| Photo d’un essai dans la Mach‑E | Aperçu de développement de Thor | Aperçu de développement V0.27 |
 
 ## Compiler
 
